@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { scenarios } from "./scenarios.mjs";
 import NumberRange from "./NumberRange";
+import { createRequestId } from "./requestId.mjs";
 import { api, PanelTitle, ErrorLine } from "./ui";
 
 const durations = [
@@ -95,9 +96,9 @@ export default function Create({ initialMode, initialTeam, sceneId }) {
     if (busy) return;
     setError("");
     setBusy(true);
-    const form = Object.fromEntries(new FormData(event.currentTarget));
-    requestId.current ||= crypto.randomUUID();
     try {
+      const form = Object.fromEntries(new FormData(event.currentTarget));
+      requestId.current ||= createRequestId();
       const saved = await api("challenges", {
         request_id: requestId.current,
         mode,
