@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Pencil, Plus, Trash2, UsersRound } from "lucide-react";
+import { createRequestId } from "./requestId.mjs";
 import { api, ErrorLine, PanelTitle } from "./ui";
 
 function TeamEditor({ team, fromChallenge, onSaved, onCancel }) {
@@ -26,7 +27,7 @@ function TeamEditor({ team, fromChallenge, onSaved, onCancel }) {
           .filter(Boolean),
       };
       if (!team) {
-        requestId.current ||= crypto.randomUUID();
+        requestId.current ||= createRequestId();
         payload.request_id = requestId.current;
       }
       const saved = team

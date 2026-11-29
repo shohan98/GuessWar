@@ -3,8 +3,6 @@ import Link from "next/link";
 import HomeBanner from "./HomeBanner";
 import {
   ArrowUpRight,
-  Fingerprint,
-  Hash,
   UsersRound,
   Swords,
   Timer,
@@ -44,44 +42,8 @@ export async function api(
 export function Brand() {
   return (
     <Link className="brand" href="/" aria-label="GuessWar home">
-      <span className="brandmark">
-        <i />
-        <i />
-        <i />
-      </span>
-      Guess<span>War</span>
+      <img src="/brand/guesswar.webp" alt="" width="640" height="111" />
     </Link>
-  );
-}
-export function Ticket({ team = false, compact = false }) {
-  return (
-    <div className={"art " + (compact ? "compact" : "")} aria-hidden="true">
-      <div className="scanline" />
-      <div className="pass backpass">
-        <div className="backstripes" />
-      </div>
-      <div className="pass frontpass">
-        <div className="passhead">
-          <span>
-            <Fingerprint size={16} /> GUESSWAR
-          </span>
-          <span>{team ? "TEAM" : "SINGLE"} PASS</span>
-        </div>
-        <div className="passface">
-          <div className="digits">?</div>
-          <div className="range">
-            <span>MIN</span>001
-            <i />
-            <span>MAX</span>100
-          </div>
-        </div>
-        <div className="passfoot">
-          <span className="barcode" />
-          <strong>SECRET NUMBER</strong>
-          <Hash size={16} />
-        </div>
-      </div>
-    </div>
   );
 }
 export function Home({ user }) {

@@ -12,7 +12,8 @@ export const metadata = {
 export default function Layout({ children }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      {/* Browser extensions can add attributes directly to body before hydration. */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

@@ -1,29 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Pause, Play } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { scenarios } from "./scenarios.mjs";
 
 export default function HomeBanner({ user }) {
   const [current, setCurrent] = useState(0);
-  const [rotating, setRotating] = useState(false);
-  useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    function applyPreference() {
-      setRotating(!motion.matches);
-    }
-    applyPreference();
-    motion.addEventListener("change", applyPreference);
-    return () => motion.removeEventListener("change", applyPreference);
-  }, []);
-  useEffect(() => {
-    if (!rotating) return;
-    const timer = setInterval(() => {
-      if (!document.hidden) setCurrent((n) => (n + 1) % scenarios.length);
-    }, 7000);
-    return () => clearInterval(timer);
-  }, [rotating]);
-
   const scene = scenarios[current];
   const target = "/create?mode=live&scene=" + scene.id;
   return (
@@ -39,7 +21,7 @@ export default function HomeBanner({ user }) {
           <em>{scene.accent}</em>
         </h1>
         <p>{scene.copy}</p>
-        <div className="actions" onFocus={() => setRotating(false)}>
+        <div className="actions">
           <Link
             className="btn primary"
             href={user ? target : "/signup?next=" + encodeURIComponent(target)}
@@ -66,22 +48,11 @@ export default function HomeBanner({ user }) {
               key={s.id}
               type="button"
               aria-pressed={i === current}
-              onFocus={() => setRotating(false)}
-              onClick={() => {
-                setCurrent(i);
-                setRotating(false);
-              }}
+              onClick={() => setCurrent(i)}
             >
               {s.label}
             </button>
           ))}
-          <button
-            className="rotation"
-            aria-label={rotating ? "Pause slideshow" : "Play slideshow"}
-            onClick={() => setRotating(!rotating)}
-          >
-            {rotating ? <Pause size={16} /> : <Play size={16} />}
-          </button>
         </div>
       </div>
     </section>

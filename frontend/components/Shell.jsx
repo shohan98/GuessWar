@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpRight, LogOut } from "lucide-react";
-import { Brand, Home, api, ErrorLine, PanelTitle, Ticket } from "./ui";
+import { Brand, Home, api, ErrorLine, PanelTitle } from "./ui";
 import Create from "./Create";
 import Teams from "./Teams";
 import { Dashboard, Host, Invite, Practice } from "./Views";
@@ -33,12 +33,10 @@ function Auth({ signup, target, onSuccess }) {
     (signup ? "/signin" : "/signup") + "?next=" + encodeURIComponent(target);
   return (
     <div className="authgrid">
-      <div className="authart">
-        <Ticket compact />
-      </div>
+      <div className="authart" aria-hidden="true" />
       <section className="panel authbox">
         <PanelTitle
-          label="PLAYER ACCESS"
+          label="GuessWar account"
           title={
             verify
               ? "Check your inbox"
