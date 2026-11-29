@@ -8,12 +8,15 @@ import Create from "./Create";
 import Teams from "./Teams";
 import { Dashboard, Host, Invite, Practice } from "./Views";
 
-function Auth({ signup, target, onSuccess }) {
+const sessionUnavailable = "Couldn’t connect to your session. Try again.";
+
+function Auth({ signup, target, sessionStatus, retrySession, onSuccess }) {
   const [verify, setVerify] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   async function submit(e) {
     e.preventDefault();
+    if (sessionStatus !== "ready" || busy) return;
     setError("");
     setBusy(true);
     try {
@@ -45,7 +48,7 @@ function Auth({ signup, target, onSuccess }) {
                 : "Welcome back"
           }
         />
-        <form onSubmit={submit} key={String(verify)}>
+        <form method="post" onSubmit={submit} key={String(verify)}>
           {verify ? (
             <>
               <p>Enter the six-digit code we emailed you.</p>
@@ -98,17 +101,34 @@ function Auth({ signup, target, onSuccess }) {
               </label>
             </>
           )}
-          <ErrorLine text={error} />
-          <button className="btn primary full" disabled={busy}>
-            {busy
-              ? "Please wait…"
-              : verify
-                ? "Verify email"
-                : signup
-                  ? "Create account"
-                  : "Sign in"}{" "}
-            <ArrowUpRight size={16} />
-          </button>
+          <ErrorLine
+            text={sessionStatus === "failed" ? sessionUnavailable : error}
+          />
+          {sessionStatus === "failed" ? (
+            <button
+              type="button"
+              className="btn primary full"
+              onClick={retrySession}
+            >
+              Retry connection
+            </button>
+          ) : (
+            <button
+              className="btn primary full"
+              disabled={busy || sessionStatus !== "ready"}
+            >
+              {sessionStatus === "loading"
+                ? "Connecting…"
+                : busy
+                  ? "Please wait…"
+                  : verify
+                    ? "Verify email"
+                    : signup
+                      ? "Create account"
+                      : "Sign in"}{" "}
+              <ArrowUpRight size={16} />
+            </button>
+          )}
         </form>
         {verify ? (
           <button
@@ -132,7 +152,7 @@ function Auth({ signup, target, onSuccess }) {
 }
 export default function Shell({ page, id }) {
   const [user, setUser] = useState(null),
-    [loaded, setLoaded] = useState(false),
+    [sessionStatus, setSessionStatus] = useState("loading"),
     [error, setError] = useState("");
   const router = useRouter(),
     query = useSearchParams();
@@ -148,19 +168,36 @@ export default function Shell({ page, id }) {
       ? "?next=" + encodeURIComponent(target)
       : "";
   const guarded = ["dashboard", "teams", "create", "challenge"].includes(page);
+  const retrySession = () => setSessionStatus("loading");
   useEffect(() => {
-    api("session")
-      .then((d) => setUser(d.user))
-      .catch((e) => setError(e.message))
-      .finally(() => setLoaded(true));
-  }, []);
+    if (sessionStatus !== "loading") return;
+    let active = true;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    api("session", undefined, "GET", controller.signal)
+      .then((data) => {
+        if (!active) return;
+        if (!data.csrf || data.user === undefined)
+          throw new Error("Invalid session response");
+        setUser(data.user);
+        setSessionStatus("ready");
+      })
+      .catch(() => {
+        if (active) setSessionStatus("failed");
+      });
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [sessionStatus]);
   useEffect(() => {
-    if (loaded && !error && guarded && !user)
+    if (sessionStatus === "ready" && guarded && !user)
       router.replace(
         "/signin?next=" +
           encodeURIComponent(location.pathname + location.search),
       );
-  }, [loaded, guarded, user, error, router]);
+  }, [sessionStatus, guarded, user, router]);
   async function signout() {
     try {
       await api("auth/logout", {});
@@ -210,18 +247,31 @@ export default function Shell({ page, id }) {
           <Home user={user} />
         ) : page === "practice" ? (
           <Practice />
-        ) : !loaded || (guarded && !user) ? (
-          <p className="loading">Loading your session…</p>
         ) : page === "signup" || page === "signin" ? (
           <Auth
             key={page}
             signup={page === "signup"}
             target={target}
+            sessionStatus={sessionStatus}
+            retrySession={retrySession}
             onSuccess={(u) => {
               setUser(u);
               router.replace(target);
             }}
           />
+        ) : sessionStatus === "failed" ? (
+          <>
+            <ErrorLine text={sessionUnavailable} />
+            <button className="btn" onClick={retrySession}>
+              Retry connection
+            </button>
+          </>
+        ) : sessionStatus === "loading" || (guarded && !user) ? (
+          <p className="loading" role="status">
+            {sessionStatus === "loading"
+              ? "Loading your session…"
+              : "Opening sign in…"}
+          </p>
         ) : page === "create" ? (
           <Create
             key={query.toString()}
