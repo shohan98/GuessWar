@@ -34,6 +34,8 @@ DJANGO_DEBUG=1 python manage.py send_invites
 
 The local email backend prints the invitation links. Hosts can also copy each recipient’s private invitation link from the challenge detail screen.
 
+When testing over Wi-Fi, set Django’s `WEB_ORIGIN` to the exact frontend address you open in the browser (for example, `http://192.168.1.50:3000`) and restart Django. If both servers run on the same computer, Django can keep listening on `127.0.0.1:8000`. Open `/api/session` on the frontend address to check the connection. A signed-out session returns JSON with `"user": null` and a CSRF token.
+
 ## Challenge rules
 
 - A Single Challenge has one opponent and two commitments. The opponent wins by solving every round before the deadline.

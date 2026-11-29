@@ -15,6 +15,7 @@ export async function api(
   path,
   body,
   method = body === undefined ? "GET" : "POST",
+  signal,
 ) {
   const token = document.cookie
     .split("; ")
@@ -22,6 +23,7 @@ export async function api(
     ?.slice(10);
   const response = await fetch("/api/" + path, {
     method,
+    signal,
     cache: "no-store",
     headers: { "Content-Type": "application/json", "X-CSRFToken": token || "" },
     body: JSON.stringify(body),
